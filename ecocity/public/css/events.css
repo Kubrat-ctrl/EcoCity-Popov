@@ -1,0 +1,22 @@
+/* Модули D и E: мероприятия и регистрации */
+.lead{font-size:1.1rem;color:var(--muted);margin-top:-.3rem}
+.breadcrumb{margin:0 0 .5rem}
+.event-layout{display:grid;gap:1.5rem;align-items:start}
+@media (min-width:1024px){.event-layout{grid-template-columns:3fr 2fr}}
+.event-hero{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius);border:1px solid var(--line);margin-bottom:1.5rem}
+.prewrap{white-space:pre-line;overflow-wrap:anywhere}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1rem;margin:0}
+.facts dt{font-weight:700;color:var(--green-dark)} .facts dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:479px){.facts{grid-template-columns:1fr}.facts dd{margin-bottom:.5rem}}
+.form-preview{border-radius:8px;border:1px solid var(--line)}
+.grid-2{display:grid;gap:0 1.2rem}
+@media (min-width:768px){.grid-2{grid-template-columns:1fr 1fr}}
+.card.wide{max-width:860px}
+.admin-block h3{margin-top:1.5rem}
+.team-reg{font-weight:700;color:var(--green-dark)}
+.row-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-start}
+.row-actions form{margin:0}
+.confirm summary{cursor:pointer;color:var(--green-dark);font-weight:700}
+.confirm summary:hover{text-decoration:underline}
+.confirm[open]{padding:.6rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.subtle{font-size:.9rem;color:#5b6b5f}

@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class Event extends Model
 {
@@ -67,9 +66,19 @@ class Event extends Model
         return max(0, $this->capacity - $this->taken());
     }
 
+    /** Краткое описание без HTML; обрезка по границе слова с «…» (для карточек и meta description). */
     public function shortDescription(int $limit = 200): string
     {
-        return Str::limit(trim(preg_replace('/\s+/u', ' ', strip_tags($this->description))), $limit - 1, '…');
+        $text = trim(preg_replace('/\s+/u', ' ', strip_tags($this->description)));
+        if (mb_strlen($text) <= $limit) {
+            return $text;
+        }
+        $cut = mb_substr($text, 0, $limit - 1);
+        if (! preg_match('/\s/u', mb_substr($text, $limit - 1, 1))) {
+            $cut = preg_replace('/\s+\S*$/u', '', $cut) ?: $cut;
+        }
+
+        return rtrim($cut, " ,.;:-–—").'…';
     }
 
     public function imageUrl(string $size = '400'): string
