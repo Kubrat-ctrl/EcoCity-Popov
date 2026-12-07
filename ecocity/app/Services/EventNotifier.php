@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Mail\EventCancelledMail;
 use App\Models\Event;
 use App\Models\EventRegistration;
 use App\Models\RegistrationMember;
@@ -9,11 +10,12 @@ use App\Models\TeamMember;
 use App\Models\User;
 use App\Notifications\AppNotification;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
 /**
- * Внутренние уведомления по мероприятиям и регистрациям (модуль F подключит сюда письма).
- * Вызывается внутри транзакции: при откате уведомления не появляются.
+ * Внутренние уведомления и письма по мероприятиям и регистрациям.
+ * Вызывается внутри транзакции: при откате уведомления не появляются, письма уходят в очередь только после commit.
  */
 class EventNotifier
 {
@@ -42,8 +44,17 @@ class EventNotifier
     {
         $confirmed = $registrations->where('status.value', 'confirmed')->pluck('id')->all();
         $waiting = $registrations->where('status.value', 'waitlist')->pluck('team_id')->all();
-        $ids = $this->snapshotUserIds($confirmed)->merge($this->teamUserIds($waiting))->unique();
-        $this->send($ids, "Мероприятие «{$event->title}» отменено. Причина: {$reason}", url('events/'.$event->id));
+        $ids = $this->snapshotUserIds($confirmed)->merge($this->teamUserIds($waiting))->unique()->values();
+        $url = url('events/'.$event->id);
+
+        $this->send($ids, "Мероприятие «{$event->title}» отменено. Причина: {$reason}", $url);
+
+        // письма — в очередь (ShouldQueue, драйвер database), один запрос за пользователями
+        if ($ids->isNotEmpty()) {
+            foreach (User::whereIn('id', $ids)->get(['id', 'name', 'email']) as $user) {
+                Mail::to($user->email)->queue(new EventCancelledMail($user->name, $event->title, $reason, $url));
+            }
+        }
     }
 
     /** Изменены дата, время или адрес: уведомляются участники подтверждённых регистраций. */

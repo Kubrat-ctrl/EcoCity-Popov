@@ -1,0 +1,7 @@
+.notif-list{list-style:none;padding:0;margin:1rem 0}
+.notif.is-unread{border-left:5px solid var(--green)}
+.notif.is-read{opacity:.85}
+.notif p{margin:.25rem 0}
+.json{white-space:pre-wrap;word-break:break-word;font-size:.8rem;background:#f4f8f4;border:1px solid var(--line);border-radius:6px;padding:.5rem;margin:.25rem 0}
+.stat-table td.num,.stat-table th.num{text-align:right}
+.errors{background:#fdecea;border:1px solid var(--danger);border-radius:6px;padding:.5rem 1rem;margin-bottom:1rem}
