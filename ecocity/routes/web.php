@@ -1,7 +1,6 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-Route::get('/', function () {
-    return view('welcome');
-});
+// Маршруты разбиты по модулям: routes/modules/*.php подключаются автоматически.
+foreach (glob(__DIR__.'/modules/*.php') as $file) {
+    require $file;
+}
